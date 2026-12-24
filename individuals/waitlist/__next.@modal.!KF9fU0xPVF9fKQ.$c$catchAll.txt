@@ -2,4 +2,4 @@
 2:I[39756,["/accept-preview/_next/static/chunks/07ah9mlcoxfrf.js","/accept-preview/_next/static/chunks/2zmavd03sb9yk.js","/accept-preview/_next/static/chunks/2yit26andczy_.js","/accept-preview/_next/static/chunks/14mrh2-p_w84d.js"],"default"]
 3:I[37457,["/accept-preview/_next/static/chunks/07ah9mlcoxfrf.js","/accept-preview/_next/static/chunks/2zmavd03sb9yk.js","/accept-preview/_next/static/chunks/2yit26andczy_.js","/accept-preview/_next/static/chunks/14mrh2-p_w84d.js"],"default"]
 4:[]
-0:{"rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":"$W4","buildId":"QMJIrXsDI1d1QFZ7T8M5E"}
+0:{"rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":"$W4","buildId":"KpzI-BCIP2APQLS1hNxmI"}
