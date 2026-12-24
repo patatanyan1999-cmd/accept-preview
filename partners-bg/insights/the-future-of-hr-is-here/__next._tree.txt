@@ -1,0 +1,11 @@
+:HL["/accept-preview/partners-bg/_next/static/media/20625185c350c8ae-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/media/40ba1bf999ce1049-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/media/6f30a01d45516a15-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/media/b5f82f2fb93770d4-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/media/d2b61b1e02ae234b-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/media/f580e1228998add2-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/accept-preview/partners-bg/_next/static/css/45b6ac3e3f005fa8.css","style"]
+:HL["/accept-preview/partners-bg/_next/static/css/124769f7f560ced8.css","style"]
+:HL["/accept-preview/partners-bg/insights/article-cover.jpg","image"]
+:HL["/accept-preview/partners-bg/insights/article-body.jpg","image"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"modal":{"name":"(__SLOT__)","param":null,"prefetchHints":0,"slots":{"children":{"name":"catchAll","param":{"type":"c","key":"insights/the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"children":{"name":"insights","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"kvsQujuuBUL5fLys7hwJA"}
