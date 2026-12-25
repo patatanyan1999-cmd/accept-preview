@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homepage video on every screen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face { font-family: Aeroport; src: url(../home-video/_next/static/media/6f30a01d45516a15-s.p.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Aeroport; src: url(../home-video/_next/static/media/b5f82f2fb93770d4-s.p.woff2) format("woff2"); font-weight: 700; font-display: swap }
+@font-face { font-family: Aeroport; src: url(../home-video/_next/static/media/f580e1228998add2-s.p.woff2) format("woff2"); font-weight: 500; font-display: swap }
+b { font-weight: 500 }
+:root { color-scheme: dark; --green: #37b46e; --line: #333; --soft: #a5a5a5 }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: #0b0b0b; color: #fff; font: 16px/1.5 Aeroport, system-ui, sans-serif; overflow-x: clip }
+header, section { padding: 28px max(4vw, 16px) }
+header { padding-top: 40px }
+h1 { margin: 0 0 10px; font-size: clamp(30px, 4vw, 46px); line-height: 1.05 }
+h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.2 }
+p { margin: 0; max-width: 68ch; color: #d6d6d6 }
+a { color: inherit }
+button, .link { min-height: 44px; padding: 10px 20px; border: 1px solid #4a4a4a; border-radius: 12px; background: #1b1b1b; color: #fff; font: 700 16px/1.4 Aeroport, system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-block }
+button:hover, .link:hover { border-color: var(--green) }
+button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
+button[disabled] { opacity: .55; cursor: default }
+.go { background: var(--green); border-color: var(--green); color: #06140c }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px }
+.row { display: flex; align-items: flex-end; gap: 28px; overflow-x: auto; padding-bottom: 14px }
+.tile { flex: none; padding: 0; border: 0; background: none; text-align: left; border-radius: 14px; min-height: 0 }
+.tile b, .tile small { display: block; font-size: 14px; line-height: 1.35 }
+.tile b { margin-top: 10px }
+.tile small { font-weight: 400; color: var(--soft) }
+.screen { position: relative; overflow: hidden; border-radius: 10px; background: #000; outline: 1px solid var(--line) }
+.tile:hover .screen { outline: 2px solid var(--green) }
+.scaler { position: absolute; left: 0; top: 0; transform-origin: 0 0 }
+.scaler iframe { display: block; border: 0; background: #000 }
+.bar { background: #242426 }
+.pill { position: absolute; left: 50%; transform: translateX(-50%); width: 62%; height: 48px; border-radius: 24px; background: #2c2c2ecc; border: 1px solid #55555a }
+.cover { position: absolute; inset: 0 }
+dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 14px 20px; border: 0; background: #0b0b0bf5; color: #fff }
+dialog::backdrop { background: #000 }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px }
+.top p b { color: #fff }
+#stage { display: grid; place-items: center; height: calc(100vh - 100px) }
+#bigbox { position: relative }
+progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
+#result { margin-top: 16px }
+#result b { font-size: 22px }
+#list { margin: 12px 0 0; padding-left: 20px; color: #ffb4a8 }
+#probe { position: absolute; left: -9000px; top: 0; border: 0 }
+#hold { position: absolute; width: 0; height: 0; overflow: hidden }
+</style>
+</head>
+<body>
+<header>
+  <h1>Homepage video on every screen</h1>
+  <p>Every window below is the real test page at the size of that device, not a picture. Grey areas are the browser's own bars. Click a device to see it large and moving.</p>
+  <div class="actions">
+    <a class="link" href="../home-video/" target="_blank" rel="noopener">Open the test page itself</a>
+    <button id="jump">Test this browser</button>
+  </div>
+</header>
+<main id="wall"></main>
+<section id="test">
+  <h2>Test this browser</h2>
+  <p>Runs the page through 157 screens and windows in the browser you are using now and checks the size of the video, the margins, the seven buttons and the footer row. It takes about a minute. Keep this tab open while it runs.</p>
+  <div class="actions"><button id="run" class="go">Start the test</button></div>
+  <div id="result" aria-live="polite"></div>
+  <ul id="list"></ul>
+</section>
+<div id="hold"><iframe id="probe" title="Test window" tabindex="-1"></iframe></div>
+<dialog id="big" aria-label="Device, large">
+  <div class="top"><p id="cap"></p><button id="close">Close</button></div>
+  <div id="stage"><div id="bigbox"></div></div>
+</dialog>
+<script src="devices.js"></script>
+<script src="check.js"></script>
+<script>
+{
+const SITE = '../home-video/';
+// name, width, visible height, browser bars above and below, floating address bar at the bottom
+const WALL = [
+  ['Phones', .42, [['iPhone 17, 17 Pro', 402, 714, 62, 98, 1], ['iPhone 17e, 14, 13, 12', 390, 699, 47, 98, 1], ['iPhone 17 Pro Max', 440, 796, 62, 98, 1], ['Galaxy S26, S25, A56', 360, 664, 84, 32], ['Galaxy A17, S26 Ultra', 412, 762, 84, 45], ['Redmi Note 17', 393, 745, 84, 45], ['iPhone SE', 375, 560, 20, 87, 1], ['iPhone 17 sideways', 750, 342, 60, 0]]],
+  ['Tablets', .3, [['iPad, iPad Air', 820, 1106, 74, 0], ['iPad mini', 744, 1059, 74, 0], ['iPad Pro 13', 1032, 1302, 74, 0], ['Galaxy Tab', 800, 1160, 80, 40], ['iPad sideways', 1180, 746, 74, 0]]],
+  ['Laptops', .27, [['MacBook Air 13', 1470, 832, 124, 0], ['MacBook Pro 14', 1512, 857, 125, 0], ['Windows laptop, Full HD at 125%', 1536, 730, 86, 48], ['Windows laptop, Full HD at 150%', 1280, 585, 87, 48], ['Older laptop, 1366 x 768', 1366, 641, 79, 48]]],
+  ['PC monitors', .19, [['Full HD', 1920, 945, 87, 48], ['2560 x 1440', 2560, 1305, 87, 48], ['Upright monitor', 1080, 1785, 87, 48], ['1680 x 1050', 1680, 915, 87, 48], ['Half of a Full HD screen', 960, 945, 87, 48], ['Ultrawide', 3440, 1305, 87, 48]]],
+];
+const hideBanner = d => { const s = d.createElement('style'); s.textContent = '[role=dialog].z-\\[60\\]{display:none!important}'; d.head.append(s); };
+// a device screen: bars and the live page, drawn at scale k
+function screen([name, w, h, top, bottom, pill], k, moving) {
+  const box = document.createElement('div'); box.className = 'screen'; const H = top + h + bottom; box.style.width = w * k + 'px'; box.style.height = H * k + 'px'; if (w < 900 && !moving) box.style.borderRadius = '16px';
+  const s = document.createElement('div'); s.className = 'scaler'; s.style.cssText = `width:${w}px;height:${H}px;transform:scale(${k})`;
+  const a = document.createElement('div'); a.className = 'bar'; a.style.height = top + 'px'; if (pill) a.style.background = '#000';
+  const f = document.createElement('iframe'); f.title = name; f.width = w; f.height = h; f.tabIndex = -1;
+  const b = document.createElement('div'); b.className = 'bar'; b.style.cssText = `position:relative;height:${bottom}px${pill ? ';background:#000' : ''}`; if (pill && bottom > 60) { const p = document.createElement('div'); p.className = 'pill'; p.style.top = '14px'; b.append(p); }
+  s.append(a, f, b); box.append(s); f.addEventListener('load', () => { const d = f.contentDocument; if (!d || !d.head) return; hideBanner(d); if (!moving) { const t = setInterval(() => { const v = d.querySelector('[data-home-page] video'); if (v && v.currentTime > .05) { v.pause(); clearInterval(t); } }, 200); setTimeout(() => clearInterval(t), 20000); } }); return { box, f };
+}
+const wall = document.getElementById('wall');
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const f = e.target.querySelector('iframe'); if (!f.src) f.src = SITE; seen.unobserve(e.target); } }), { rootMargin: '300px' });
+for (const [title, k0, list] of WALL) {
+  const sec = document.createElement('section'), h = document.createElement('h2'), row = document.createElement('div'); h.textContent = title; row.className = 'row'; sec.append(h, row); wall.append(sec);
+  for (const dev of list) { const t = document.createElement('button'); t.className = 'tile'; const { box } = screen(dev, k0); const cover = document.createElement('span'); cover.className = 'cover'; box.append(cover); const b = document.createElement('b'), s = document.createElement('small'); b.textContent = dev[0]; s.textContent = `${dev[1]} x ${dev[2]} visible`; b.style.maxWidth = s.style.maxWidth = dev[1] * k0 + 'px'; t.append(box, b, s); t.onclick = () => open(dev); row.append(t); seen.observe(t); }
+}
+const big = document.getElementById('big'), bigbox = document.getElementById('bigbox'), cap = document.getElementById('cap');
+function open(dev) {
+  const [name, w, h, top, bottom] = dev; big.showModal(); const k = Math.min((innerWidth - 40) / w, (innerHeight - 110) / (top + h + bottom), 1); const { box, f } = screen(dev, k, true); bigbox.replaceChildren(box); cap.textContent = name;
+  f.addEventListener('load', async () => { const win = f.contentWindow; await win.document.fonts.ready; await new Promise(r => setTimeout(r, 300)); const r = check(win, w, h, name, ''); const b = document.createElement('b'); b.textContent = name; cap.replaceChildren(b, ` · video ${Math.round(r.w)} x ${Math.round(r.h)} of ${w} x ${h} · ${r.cut < .2 ? 'nothing hidden' : `${(r.cut * .15).toFixed(1)}% hidden at the sofa end, ${(r.cut * .85).toFixed(1)}% at the shelf end`}${r.bad.length ? ' · problem: ' + r.bad.join(', ') : ''}`); }); f.src = SITE;
+}
+const shut = () => { bigbox.replaceChildren(); if (big.open) big.close(); }; document.getElementById('close').onclick = shut; big.addEventListener('close', () => bigbox.replaceChildren()); big.addEventListener('click', e => { if (e.target.id === 'stage' || e.target === big) shut(); });
+document.getElementById('jump').onclick = () => document.getElementById('test').scrollIntoView({ behavior: 'smooth' });
+// the test in this browser
+const run = document.getElementById('run'), result = document.getElementById('result'), listEl = document.getElementById('list');
+const browserName = () => { const u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'this browser'; };
+run.onclick = async () => {
+  run.disabled = true; listEl.replaceChildren(); const bar = document.createElement('progress'), text = document.createElement('p'); bar.max = DEVICES.length; bar.value = 0; text.textContent = 'Loading the page…'; result.replaceChildren(bar, text);
+  try { const out = await runTest(document.getElementById('probe'), SITE, DEVICES, (i, n, r) => { bar.value = i; text.textContent = `${i} of ${n}: ${r.name}`; }); const bad = out.filter(r => r.bad.length); const b = document.createElement('b'), p = document.createElement('p'); b.textContent = bad.length ? `${out.length - bad.length} of ${out.length} sizes are right in ${browserName()}` : `All ${out.length} sizes are right in ${browserName()}`; b.style.color = bad.length ? '#ffb4a8' : 'var(--green)'; p.textContent = bad.length ? 'Please send Claude a screenshot of the list below.' : 'Video as big as possible, margins, buttons and footer row checked at every size.'; result.replaceChildren(b, p); for (const r of bad) { const li = document.createElement('li'); li.textContent = `${r.name} (${r.W} x ${r.H}): ${r.bad.join('; ')}`; listEl.append(li); } window.__result = { n: out.length, bad: bad.map(r => [r.name, r.bad]) }; }
+  catch (e) { result.textContent = 'The test stopped: ' + e.message; window.__result = { error: e.message }; }
+  document.getElementById('probe').removeAttribute('src'); run.disabled = false; run.textContent = 'Run it again';
+};
+}
+</script>
+</body>
+</html>
