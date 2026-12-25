@@ -1,6 +1,6 @@
 // Homepage video test. Loads the finished page in a frame at each screen size and compares it with the rules.
 // The same code runs in Chrome, Firefox and Safari.
-const raf = w => new Promise(r => { let done = 0; const go = () => { if (!done) { done = 1; r(); } }; w.requestAnimationFrame(() => w.requestAnimationFrame(go)); setTimeout(go, 400); });
+const raf = w => new Promise(r => { let done = 0; const go = () => { if (!done) { done = 1; r(); } }; w.requestAnimationFrame(() => w.requestAnimationFrame(go)); setTimeout(go, 150); });
 const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
 const hit = (a, b, g = 0) => a.l < b.r + g && b.l < a.r + g && a.t < b.b + g && b.t < a.b + g;
 // The rules, written down again here on purpose instead of being read from the page.
@@ -42,9 +42,9 @@ function check(w, W, H, name, group) {
   return { name, group, W, H, cw, w: +F.w.toFixed(1), h: +F.h.toFixed(1), x: +F.l.toFixed(1), y: +(F.t + sy).toFixed(1), cut: +cut.toFixed(2), shift: +shift.toFixed(1), who, foot: +st.w.toFixed(1), fill: +(100 * F.w * F.h / (e.bw * e.bh)).toFixed(1), bad };
 }
 const HIDE = '[data-hotspot],[data-hotspot] *{transition:none!important}[role=dialog].z-\\[60\\]{display:none!important}';
-// frame: an iframe on the same address. list: DEVICES. step: called after every size.
-async function runTest(frame, base, list, step) {
-  const size = async (W, H) => { frame.style.width = W + 'px'; frame.style.height = H + 'px'; await raf(frame.contentWindow); };
+// frame: an iframe on the same address. list: DEVICES. step: called after every size, onSize: before it.
+async function runTest(frame, base, list, step, onSize) {
+  const size = async (W, H) => { frame.style.width = W + 'px'; frame.style.height = H + 'px'; if (onSize) onSize(W, H); await raf(frame.contentWindow); };
   await size(1280, 800); await new Promise(r => { frame.onload = r; frame.src = base; });
   const w = frame.contentWindow, d = w.document, out = []; await d.fonts.ready;
   const st = d.createElement('style'); st.textContent = HIDE; d.head.append(st); await new Promise(r => setTimeout(r, 1500));

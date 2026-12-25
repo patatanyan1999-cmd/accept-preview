@@ -47,14 +47,15 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
 #result { margin-top: 16px }
 #result b { font-size: 22px }
 #list { margin: 12px 0 0; padding-left: 20px; color: #ffb4a8 }
-#probe { position: absolute; left: -9000px; top: 0; border: 0 }
-#hold { position: absolute; width: 0; height: 0; overflow: hidden }
+#hold { position: relative; width: min(100%, 520px); height: 300px; margin-top: 16px; overflow: hidden }
+#hold[hidden] { display: none }
+#probe { position: absolute; left: 0; top: 0; border: 0; background: #000; transform-origin: 0 0 }
 </style>
 </head>
 <body>
 <header>
   <h1>Homepage video on every screen</h1>
-  <p>Every window below is the real test page at the size of that device, not a picture. Grey areas are the browser's own bars. Click a device to see it large and moving.</p>
+  <p>Every window below is the real test page at the size of that device. Grey areas are the browser's own bars. Click a device to see it large, with the video playing.</p>
   <div class="actions">
     <a class="link" href="../home-video/" target="_blank" rel="noopener">Open the test page itself</a>
     <button id="jump">Test this browser</button>
@@ -65,10 +66,10 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
   <h2>Test this browser</h2>
   <p>Runs the page through 157 screens and windows in the browser you are using now and checks the size of the video, the margins, the seven buttons and the footer row. It takes about a minute. Keep this tab open while it runs.</p>
   <div class="actions"><button id="run" class="go">Start the test</button></div>
-  <div id="result" aria-live="polite"></div>
+  <div id="result"></div>
+  <div id="hold" hidden><iframe id="probe" title="Test window" tabindex="-1"></iframe></div>
   <ul id="list"></ul>
 </section>
-<div id="hold"><iframe id="probe" title="Test window" tabindex="-1"></iframe></div>
 <dialog id="big" aria-label="Device, large">
   <div class="top"><p id="cap"></p><button id="close">Close</button></div>
   <div id="stage"><div id="bigbox"></div></div>
@@ -93,10 +94,12 @@ function screen([name, w, h, top, bottom, pill], k, moving) {
   const a = document.createElement('div'); a.className = 'bar'; a.style.height = top + 'px'; if (pill) a.style.background = '#000';
   const f = document.createElement('iframe'); f.title = name; f.width = w; f.height = h; f.tabIndex = -1;
   const b = document.createElement('div'); b.className = 'bar'; b.style.cssText = `position:relative;height:${bottom}px${pill ? ';background:#000' : ''}`; if (pill && bottom > 60) { const p = document.createElement('div'); p.className = 'pill'; p.style.top = '14px'; b.append(p); }
-  s.append(a, f, b); box.append(s); f.addEventListener('load', () => { const d = f.contentDocument; if (!d || !d.head) return; hideBanner(d); if (!moving) { const t = setInterval(() => { const v = d.querySelector('[data-home-page] video'); if (v && v.currentTime > .05) { v.pause(); clearInterval(t); } }, 200); setTimeout(() => clearInterval(t), 20000); } }); return { box, f };
+  s.append(a, f, b); box.append(s); f.addEventListener('load', () => { const d = f.contentDocument; if (d && d.head) hideBanner(d); }); return { box, f };
 }
 const wall = document.getElementById('wall');
-const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const f = e.target.querySelector('iframe'); if (!f.src) f.src = SITE; seen.unobserve(e.target); } }), { rootMargin: '300px' });
+// The small windows use the page's own HTML and styles without its scripts and video, so the overview stays light: they show the first picture.
+const still = fetch(SITE).then(r => r.text()).then(t => t.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<link[^>]+as="script"[^>]*>/g, '').replace(/<video[\s\S]*?<\/video>/g, ''));
+const seen = new IntersectionObserver(es => es.forEach(async e => { if (e.isIntersecting) { seen.unobserve(e.target); e.target.querySelector('iframe').srcdoc = await still; } }), { rootMargin: '300px' });
 for (const [title, k0, list] of WALL) {
   const sec = document.createElement('section'), h = document.createElement('h2'), row = document.createElement('div'); h.textContent = title; row.className = 'row'; sec.append(h, row); wall.append(sec);
   for (const dev of list) { const t = document.createElement('button'); t.className = 'tile'; const { box } = screen(dev, k0); const cover = document.createElement('span'); cover.className = 'cover'; box.append(cover); const b = document.createElement('b'), s = document.createElement('small'); b.textContent = dev[0]; s.textContent = `${dev[1]} x ${dev[2]} visible`; b.style.maxWidth = s.style.maxWidth = dev[1] * k0 + 'px'; t.append(box, b, s); t.onclick = () => open(dev); row.append(t); seen.observe(t); }
@@ -112,10 +115,10 @@ document.getElementById('jump').onclick = () => document.getElementById('test').
 const run = document.getElementById('run'), result = document.getElementById('result'), listEl = document.getElementById('list');
 const browserName = () => { const u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'this browser'; };
 run.onclick = async () => {
-  run.disabled = true; listEl.replaceChildren(); const bar = document.createElement('progress'), text = document.createElement('p'); bar.max = DEVICES.length; bar.value = 0; text.textContent = 'Loading the page…'; result.replaceChildren(bar, text);
-  try { const out = await runTest(document.getElementById('probe'), SITE, DEVICES, (i, n, r) => { bar.value = i; text.textContent = `${i} of ${n}: ${r.name}`; }); const bad = out.filter(r => r.bad.length); const b = document.createElement('b'), p = document.createElement('p'); b.textContent = bad.length ? `${out.length - bad.length} of ${out.length} sizes are right in ${browserName()}` : `All ${out.length} sizes are right in ${browserName()}`; b.style.color = bad.length ? '#ffb4a8' : 'var(--green)'; p.textContent = bad.length ? 'Please send Claude a screenshot of the list below.' : 'Video as big as possible, margins, buttons and footer row checked at every size.'; result.replaceChildren(b, p); for (const r of bad) { const li = document.createElement('li'); li.textContent = `${r.name} (${r.W} x ${r.H}): ${r.bad.join('; ')}`; listEl.append(li); } window.__result = { n: out.length, bad: bad.map(r => [r.name, r.bad]) }; }
+  run.disabled = true; listEl.replaceChildren(); const bar = document.createElement('progress'), text = document.createElement('p'); bar.max = DEVICES.length; bar.value = 0; text.textContent = 'Loading the page…'; result.replaceChildren(bar, text); const hold = document.getElementById('hold'), probe = document.getElementById('probe'); hold.hidden = false; hold.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  try { const out = await runTest(probe, SITE, DEVICES, (i, n, r) => { bar.value = i; text.textContent = `${i} of ${n}: ${r.name}`; }, (w, h) => { probe.style.transform = `scale(${Math.min(hold.clientWidth / w, 300 / h, 1)})`; }); const bad = out.filter(r => r.bad.length); const b = document.createElement('b'), p = document.createElement('p'); b.textContent = bad.length ? `${out.length - bad.length} of ${out.length} sizes are right in ${browserName()}` : `All ${out.length} sizes are right in ${browserName()}`; b.style.color = bad.length ? '#ffb4a8' : 'var(--green)'; p.textContent = bad.length ? 'Please send Claude a screenshot of the list below.' : 'Video as big as possible, margins, buttons and footer row checked at every size.'; result.replaceChildren(b, p); for (const r of bad) { const li = document.createElement('li'); li.textContent = `${r.name} (${r.W} x ${r.H}): ${r.bad.join('; ')}`; listEl.append(li); } window.__result = { n: out.length, bad: bad.map(r => [r.name, r.bad]) }; }
   catch (e) { result.textContent = 'The test stopped: ' + e.message; window.__result = { error: e.message }; }
-  document.getElementById('probe').removeAttribute('src'); run.disabled = false; run.textContent = 'Run it again';
+  probe.removeAttribute('src'); hold.hidden = true; run.disabled = false; run.textContent = 'Run it again';
 };
 }
 </script>
