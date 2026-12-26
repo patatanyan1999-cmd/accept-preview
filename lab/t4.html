@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>t4</title>
+<style>*{box-sizing:border-box}html{background:#000}body{margin:0;position:relative;background-color:#000;background-clip:border-area;font:600 15px/20px -apple-system,Arial;color:#fff}
+.edge{position:fixed;z-index:2147483647;bottom:0;left:calc(50% - 4px);width:8px;height:8px}
+.top{height:500px;padding:90px 16px;background:#223}.track{position:relative;height:calc(100svh + 900px)}
+.own{will-change:transform;overflow:clip}.pin{position:sticky;top:0;height:100svh;padding:90px 16px;background:#143}
+.pin::after{content:"";position:absolute;left:0;right:0;bottom:-100px;height:220px;background:repeating-linear-gradient(#fd0 0 10px,#f0f 10px 20px)}
+.next{height:1500px;padding:20px 16px;background:repeating-linear-gradient(#445 0 40px,#667 40px 80px)}
+.layer{position:absolute;inset:0;z-index:100;will-change:transform;pointer-events:none}.hold{position:sticky;top:0;height:100svh}
+.pop{pointer-events:auto;overflow-y:auto;-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);background:rgb(0 0 0/.4)}
+.pop p{margin:0;padding:12px 16px;height:60px;border-bottom:1px solid #fff}
+.stick{position:absolute;inset:-70px 0 -100px;padding:70px 0 100px}.fix{position:fixed;inset:0;z-index:100}</style></head><body><span class="edge"></span>
+<script>
+const q=new URLSearchParams(location.search),v=q.get('v')||'a',own=/b/.test(v)?'':' own',rows=Array.from({length:20},(_,i)=>`<p>row ${i+1}</p>`).join('');
+let h=`<div class="top">${v}: page start</div><div class="track${own}"><div class="pin">${v}: pinned scene ${own?'inside a part with a layer of its own':'(as now)'}<br>stripes run 100px past the edge</div></div><div class="next">next part</div><div class="track${own}"><div class="pin">second scene</div></div><div class="next">last part</div>`;
+if(/c/.test(v))h+=`<div class="layer"><div class="hold"><div class="pop stick">${rows}</div></div></div>`;
+if(/d/.test(v))h+=`<div style="position:relative;z-index:100;will-change:opacity"><div class="pop fix" style="bottom:-100px;padding-bottom:100px">${rows}</div></div>`;
+if(/e/.test(v))h+=`<div class="pop fix">${rows}</div>`;
+document.write(h);
+const go=()=>{const p=new URLSearchParams(location.search+'&'+location.hash.slice(1));const y=p.getAll('y').pop();if(y)scrollTo({top:+y,behavior:'instant'});const s=p.getAll('s').pop(),pop=document.querySelector('.pop');if(s&&pop)pop.scrollTop=+s;document.title='y '+Math.round(scrollY)+' h '+innerHeight};
+addEventListener('load',()=>setTimeout(go,400));addEventListener('hashchange',go);
+</script><script src="/accept-preview/lab/lab.js?m=run-10"></script></body></html>
