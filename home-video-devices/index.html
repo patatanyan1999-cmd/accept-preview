@@ -23,6 +23,7 @@ button, .link { min-height: 44px; padding: 10px 20px; border: 1px solid #4a4a4a;
 button:hover, .link:hover { border-color: var(--green) }
 button:focus-visible, a:focus-visible, .tile:focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
 button[disabled] { opacity: .55; cursor: default }
+button[aria-pressed="true"] { border-color: var(--green); background: #14361f }
 .go { background: var(--green); border-color: var(--green); color: #06140c }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px }
 .row { display: flex; align-items: flex-end; gap: 28px; overflow-x: auto; padding-bottom: 14px }
@@ -59,6 +60,7 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
 .sizes label { display: flex; justify-content: space-between; gap: 12px }
 .sizes output { font-weight: 500; color: #fff }
 .sizes input { width: 100%; height: 32px; accent-color: var(--green) }
+.note { margin-top: 12px; font-size: 14px; color: var(--soft) }
 .told { display: grid; gap: 4px; margin-top: 24px; min-height: 80px; font-size: 18px }
 .told b { color: var(--green) }
 #frame { display: grid; place-items: center; height: min(86vh, 760px); overflow: hidden; background: #161616; border-radius: 12px }
@@ -80,7 +82,7 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
     <li><b>1. One rule for all screens</b>The video fills the free space under the header. Only the margin around it is fixed: 16px on phones, 24px on tablets, 40px on computers.</li>
     <li><b>2. Computers: nothing is cut</b>The whole video shows, and the footer row fits on the same screen.</li>
     <li><b>3. Phones and tablets: 8% at most</b>Upright screens cut only as much as they need, from 0 to 8%. More than 8% can't happen.</li>
-    <li><b>4. Buttons belong to the video</b>When the video gets bigger, smaller or is cut, the buttons move with it.</li>
+    <li><b>4. Buttons belong to the video</b>When the video gets bigger, smaller or is cut, the buttons move with it. They keep off the people, closed and open. Only on the smallest phones an open one can touch somebody by about 3px.</li>
   </ol>
 </section>
 <section id="try">
@@ -92,7 +94,9 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
     <div><label for="tw">Width <output id="twv"></output></label><input id="tw" type="range" min="320" max="2560"></div>
     <div><label for="th">Height <output id="thv"></output></label><input id="th" type="range" min="480" max="1600"></div>
   </div>
-  <div class="actions"><button id="any" class="go">Random size</button><button data-size="402x714">iPhone 17</button><button data-size="360x664">Galaxy S26</button><button data-size="820x1106">iPad</button><button data-size="1512x857">MacBook</button><button data-size="1920x945">Full HD monitor</button></div>
+  <div class="actions"><button id="any" class="go">Random size</button><button data-size="402x714">iPhone 17</button><button data-size="375x553">iPhone SE</button><button data-size="360x664">Galaxy S26</button><button data-size="820x1106">iPad</button><button data-size="1512x857">MacBook</button><button data-size="1920x945">Full HD monitor</button></div>
+  <div class="actions"><button id="all" aria-pressed="false">Open all buttons</button><button id="ppl" aria-pressed="false">Show where people move</button></div>
+  <p class="note">Red is every place where somebody is at some moment of the video. On the site only one button is open at a time.</p>
   <div class="told" id="told" aria-live="polite"></div>
   </div>
   <div id="frame"></div>
@@ -105,7 +109,7 @@ progress { width: min(420px, 100%); height: 10px; accent-color: var(--green) }
 <main id="wall"></main>
 <section id="test">
   <h2>Test this browser</h2>
-  <p>Runs the page through 157 screens and windows in the browser you are using now and checks the size of the video, the margins, the seven buttons and the footer row. It takes about a minute. Keep this tab open while it runs.</p>
+  <p>Runs the page through 157 screens and windows in the browser you are using now and checks the size of the video, the margins, the seven buttons (also that none lies on a person) and the footer row. It takes about a minute. Keep this tab open while it runs.</p>
   <div class="actions"><button id="run" class="go">Start the test</button></div>
   <div id="result"></div>
   <div id="hold" hidden><iframe id="probe" title="Test window" tabindex="-1"></iframe></div>
@@ -148,19 +152,23 @@ for (const [title, k0, list] of WALL) {
 const big = document.getElementById('big'), bigbox = document.getElementById('bigbox'), cap = document.getElementById('cap');
 function open(dev) {
   const [name, w, h, top, bottom] = dev; big.showModal(); const k = Math.min((innerWidth - 40) / w, (innerHeight - 110) / (top + h + bottom), 1); const { box, f } = screen(dev, k, true); bigbox.replaceChildren(box); cap.textContent = name;
-  f.addEventListener('load', async () => { const win = f.contentWindow; await win.document.fonts.ready; await new Promise(r => setTimeout(r, 300)); const r = check(win, w, h, name, ''); const b = document.createElement('b'); b.textContent = name; cap.replaceChildren(b, ` · video ${Math.round(r.w)} x ${Math.round(r.h)} of ${w} x ${h} · ${r.cut < .2 ? 'nothing hidden' : `${(r.cut * .15).toFixed(1)}% hidden at the sofa end, ${(r.cut * .85).toFixed(1)}% at the shelf end`}${r.bad.length ? ' · problem: ' + r.bad.join(', ') : ''}`); }); f.src = SITE;
+  f.addEventListener('load', async () => { const win = f.contentWindow; await win.document.fonts.ready; await new Promise(r => setTimeout(r, 300)); const still = win.document.createElement('style'); still.textContent = '[data-hotspot],[data-hotspot] *{transition:none!important}'; win.document.head.append(still); const r = check(win, w, h, name, ''); still.remove(); const b = document.createElement('b'); b.textContent = name; cap.replaceChildren(b, ` · video ${Math.round(r.w)} x ${Math.round(r.h)} of ${w} x ${h} · ${r.cut < .2 ? 'nothing hidden' : `${(r.cut * .15).toFixed(1)}% hidden at the sofa end, ${(r.cut * .85).toFixed(1)}% at the shelf end`}${r.bad.length ? ' · problem: ' + r.bad.join(', ') : ''}`); }); f.src = SITE;
 }
 const shut = () => { bigbox.replaceChildren(); if (big.open) big.close(); }; document.getElementById('close').onclick = shut; big.addEventListener('close', () => bigbox.replaceChildren()); big.addEventListener('click', e => { if (e.target.id === 'stage' || e.target === big) shut(); });
 // a screen of any size: the live page in a frame, measured after every change
 {
   const tw = document.getElementById('tw'), th = document.getElementById('th'), told = document.getElementById('told'), stage = document.getElementById('frame'); let live, turn = 0;
   const say = parts => told.replaceChildren(...parts.map(([a, v]) => { const s = document.createElement('span'), b = document.createElement('b'); b.textContent = v; s.append(a + ' ', b); return s; }));
-  const measure = async () => { const me = ++turn, w = live.contentWindow; await raf(w); if (me !== turn || !w.document.querySelector('[data-home-page] video')) return; const W = +tw.value, H = +th.value, r = check(w, W, H, '', ''); window.__try = r; say([['Video', `${Math.round(r.w)} x ${Math.round(r.h)}`], ['Cut', r.cut < .15 ? 'nothing' : `${r.cut.toFixed(1)}% (the limit is 8%)`], ['Buttons', r.bad.some(b => /button/.test(b)) ? 'problem: ' + r.bad.filter(b => /button/.test(b)).join(', ') : 'all 7 in place'], ...(r.bad.some(b => !/button/.test(b)) ? [['Problem', r.bad.filter(b => !/button/.test(b)).join(', ')]] : [])]); };
+  const measure = async () => { const me = ++turn, w = live.contentWindow; await raf(w); if (me !== turn || !w.document.querySelector('[data-home-page] video')) return; for (const x of w.document.querySelectorAll('a[data-open]')) x.removeAttribute('data-open'); const W = +tw.value, H = +th.value, r = check(w, W, H, '', ''); window.__try = r; extras(); say([['Video', `${Math.round(r.w)} x ${Math.round(r.h)}`], ['Cut', r.cut < .15 ? 'nothing' : `${r.cut.toFixed(1)}% (the limit is 8%)`], ['Buttons', r.bad.some(b => /button/.test(b)) ? 'problem: ' + r.bad.filter(b => /button/.test(b)).join(', ') : r.touch < .01 ? 'none on a person' : `one touches a person by a few pixels (${r.touchWho.replace('/', '').replace('-', ' ')})`], ...(r.bad.some(b => !/button/.test(b)) ? [['Problem', r.bad.filter(b => !/button/.test(b)).join(', ')]] : [])]); };
   const fit = () => { const W = +tw.value, H = +th.value, k = Math.min(stage.clientWidth / W, stage.clientHeight / H, 1); document.getElementById('twv').textContent = W; document.getElementById('thv').textContent = H; const box = stage.firstChild, s = box.firstChild; box.style.width = W * k + 'px'; box.style.height = H * k + 'px'; s.style.cssText = `width:${W}px;height:${H}px;transform:scale(${k})`; live.width = W; live.height = H; if (live.dataset.ready) measure(); };
   const set = (w, h) => { tw.value = w; th.value = h; fit(); };
   const box = document.createElement('div'), sc = document.createElement('div'); box.className = 'screen'; sc.className = 'scaler'; live = document.createElement('iframe'); live.title = 'The homepage at the chosen size'; live.tabIndex = -1; sc.append(live); box.append(sc); stage.append(box);
   live.addEventListener('load', async () => { const d = live.contentDocument; hideBanner(d); const st = d.createElement('style'); st.textContent = '[data-hotspot],[data-hotspot] *{transition:none!important}'; d.head.append(st); await d.fonts.ready; live.dataset.ready = '1'; measure(); }); set(402, 714); say([['Loading the page…', '']]); live.src = SITE;
   tw.oninput = th.oninput = fit; addEventListener('resize', fit);
+  // two switches: every label open, and a red picture of all places where somebody is at some moment of the video
+  const all = document.getElementById('all'), ppl = document.getElementById('ppl'), on = b => b.getAttribute('aria-pressed') === 'true';
+  const extras = () => { const d = live.contentDocument, v = d && d.querySelector('[data-home-page] video'); if (!v) return; for (const a of d.querySelectorAll('a[data-hotspot]')) a.toggleAttribute('data-open', on(all)); let im = d.getElementById('people'); if (!on(ppl)) { if (im) im.remove(); return; } if (!im) { im = d.createElement('img'); im.id = 'people'; im.alt = ''; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;pointer-events:none'; v.after(im); } const src = new URL(+th.value >= +tw.value ? 'people-up.png' : 'people-wide.png', location.href).href; if (im.src !== src) im.src = src; };
+  for (const b of [all, ppl]) b.onclick = () => { b.setAttribute('aria-pressed', String(!on(b))); extras(); };
   document.getElementById('any').onclick = () => { const phone = Math.random(), r = (a, b) => Math.round(a + Math.random() * (b - a)); if (phone < .45) { const w = r(340, 460); set(w, Math.round(w * (1.45 + Math.random() * .5))); } else if (phone < .65) { const w = r(740, 1040); set(w, Math.round(w * (1.2 + Math.random() * .3))); } else { const w = r(1100, 2560); set(w, Math.round(w / (1.5 + Math.random() * .7))); } };
   for (const b of document.querySelectorAll('[data-size]')) b.onclick = () => set(...b.dataset.size.split('x'));
 }
