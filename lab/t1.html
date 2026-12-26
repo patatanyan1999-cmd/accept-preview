@@ -7,4 +7,4 @@ if(q.has('edge'))document.write('<span class="edge"></span>');
 if(q.has('hero'))document.write('<div class="h" style="'+(q.get('hero')==='sticky'?'position:sticky;top:0;z-index:0':'')+'">first screen, 100svh, '+q.get('hero')+'</div>');
 document.write('<div style="position:relative;z-index:1'+(q.has('trans')?';background:none':'')+'">'+Array.from({length:300},(_,i)=>'<div class="r">row '+i+' = '+i*20+'px</div>').join('')+'</div>');
 addEventListener('load',()=>setTimeout(()=>{if(q.has('y'))scrollTo({top:+q.get('y'),behavior:'instant'});setTimeout(()=>{document.title=JSON.stringify({y:scrollY,h:innerHeight,ua:navigator.userAgent.match(/Version\/[\d.]+/)[0]})},600)},300));
-</script></body></html>
+</script><script src="/accept-preview/lab/lab.js?m=edge-3"></script></body></html>
