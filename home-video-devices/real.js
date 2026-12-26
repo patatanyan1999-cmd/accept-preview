@@ -1,0 +1,13 @@
+// Added only to check.html: measures the real page on a real device and writes the result into the page title.
+(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), n1 = v => Math.round(v * 10) / 10;
+  const len = css => { const e = document.createElement('div'); e.style.cssText = `position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:${css}`; document.body.append(e); const h = e.getBoundingClientRect().height; e.remove(); return n1(h); };
+  await document.fonts.ready; const v = document.querySelector('[data-home-page] video'); for (let i = 0; i < 40 && !(v.currentTime > 0.2); i++) await wait(200); await wait(500);
+  const svh = len('100svh'), lvh = len('100lvh'), F = () => { const r = v.parentElement.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(n1); };
+  const r = check(window, innerWidth, svh, '', ''), e = rules(innerWidth, svh, document.documentElement.clientWidth); r.bad = r.bad.filter(b => !b.startsWith('window '));
+  const bar = document.querySelector('.site-header > div').getBoundingClientRect();
+  document.title = 'FIRST ' + JSON.stringify({ win: [innerWidth, innerHeight], svh, lvh, dvh: len('100dvh'), screen: [screen.width, screen.height], dpr: devicePixelRatio, safe: ['top', 'right', 'bottom', 'left'].map(s => len(`env(safe-area-inset-${s})`)).join('/'), video: F(), want: [e.x, e.y, e.w, e.h].map(n1), cut: r.cut, off: r.shift, bar: [bar.left, bar.right].map(n1), page: document.documentElement.scrollWidth, tall: document.documentElement.scrollHeight, plays: !v.paused && v.currentTime > 0, file: v.currentSrc.split('/').pop(), err: v.error && v.error.code, bad: r.bad });
+  let t = 0; addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(async () => { if (scrollY < 2) return;
+    const f = document.querySelector('.site-footer').getBoundingClientRect(), s = document.querySelector('[data-home-page]').getBoundingClientRect(), dead = []; for (const a of document.querySelectorAll('.footer-bottom a')) { const b = a.getBoundingClientRect(), x = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); if (!(x && a.contains(x))) dead.push(a.getAttribute('aria-label') || a.textContent); }
+    document.title = 'END ' + JSON.stringify({ y: n1(scrollY), win: [innerWidth, innerHeight], visual: visualViewport ? n1(visualViewport.height) : 0, footer: [n1(f.top), n1(f.bottom)], section: n1(s.bottom), covered: n1(Math.max(0, s.bottom - f.top)), dead, x: scrollX, plays: !v.paused }); }, 350); }, { passive: true });
+})().catch(e => { document.title = 'ERROR ' + e.message; });
