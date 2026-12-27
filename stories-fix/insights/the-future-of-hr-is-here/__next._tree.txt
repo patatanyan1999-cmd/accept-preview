@@ -1,5 +1,5 @@
 :HL["/accept-preview/stories-fix/_next/static/chunks/2nbxxxk-s8qya.css","style"]
-:HL["/accept-preview/stories-fix/_next/static/chunks/3f72ljiczc2eu.css","style"]
+:HL["/accept-preview/stories-fix/_next/static/chunks/06alt_6dtt2tf.css","style"]
 :HL["/accept-preview/stories-fix/_next/static/chunks/0i2yb54bcq_lt.css","style"]
 :HL["/accept-preview/stories-fix/_next/static/media/Aeroport_Black.p.1bxnngun8t15i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/accept-preview/stories-fix/_next/static/media/Aeroport_Bold.p.27_2vi4z3-0xc.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -10,4 +10,4 @@
 :HL["/accept-preview/stories-fix/_next/static/media/noto_sans_latin_wght_normal-s.p.06d_me79tn_ye.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/accept-preview/stories-fix/insights/article-cover.webp","image"]
 :HL["/accept-preview/stories-fix/insights/article-body.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"insights","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"modal":{"name":"(__SLOT__)","param":null,"prefetchHints":0,"slots":{"children":{"name":"catchAll","param":{"type":"c","key":"insights/the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"X8GmUIQWu8tS0BW8R9Gq2"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"insights","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"modal":{"name":"(__SLOT__)","param":null,"prefetchHints":0,"slots":{"children":{"name":"catchAll","param":{"type":"c","key":"insights/the-future-of-hr-is-here","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"rKUuyVVyTgCG0qz2UeMeG"}

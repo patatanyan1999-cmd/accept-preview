@@ -1,0 +1,82 @@
+/* Test helper for real devices: puts the Stories of Success block into fixed states, one per tap on the white strip, and
+   writes what it measures into the strip. Not part of the website. */
+(() => {
+  const OLD = document.documentElement.dataset.check === 'before', KEY = 'stories-check';
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const strip = document.createElement('div'); strip.id = 'check-strip'; strip.setAttribute('role', 'button'); strip.setAttribute('aria-label', 'NEXT STATE');
+  strip.style.cssText = 'position:fixed;left:0;right:0;top:0;height:78px;overflow:hidden;z-index:2147483647;background:#fff;color:#000;font:600 12px/15px Menlo,monospace;padding:3px 8px;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;text-align:left';
+  let head = ''; const say = (t) => { strip.textContent = (OLD ? 'BEFORE ' : 'AFTER ') + head + ' ' + t; document.title = strip.textContent; };
+  const go = (y) => scrollTo({ top: y, behavior: 'instant' });
+  const shown = (e) => !!e && e.getClientRects().length > 0;
+  let O, e;
+
+  const engine = () => {
+    const root = $('.orbit-root'), key = Object.keys(root).find((k) => k.startsWith('__reactFiber$')); let f = root[key], x = null;
+    while (f && !x) { let h = f.memoizedState; while (h && typeof h === 'object' && 'next' in h) { const c = h.memoizedState && h.memoizedState.current; if (c && c.cards && c.photos) { x = c; break; } h = h.next; } f = f.return; }
+    const real = performance.now.bind(performance);
+    return { e: x, now: 0, held: false,
+      hold() { if (this.held) return; this.held = true; cancelAnimationFrame(x.raf); this.now = real(); performance.now = () => this.now; },
+      free() { if (!this.held) return; this.held = false; performance.now = real; x.last = real(); cancelAnimationFrame(x.raf); x.raf = requestAnimationFrame(x.tick); },
+      run(ms) { const dt = 1000 / 60; for (let i = Math.round(ms / dt); i > 0; i--) { this.now += dt; x.tick(this.now); cancelAnimationFrame(x.raf); } } };
+  };
+  const step = (k) => { const t = $('.stories-scene .scroll-stage'); go(t.getBoundingClientRect().top + scrollY + ((k + 0.5) / 6) * 3.5 * innerHeight); };
+  /* the same places on every visit */
+  const place = () => {
+    const W = innerWidth, H = innerHeight, P = [[.2, .3], [.5, .42], [.8, .3], [.22, .75], [.52, .8], [.8, .74]];
+    e.setFocus(null, null); e.pv = null; e.kbd = false; e.t = 10; e.m.x = e.m.y = e.mT.x = e.mT.y = 0;
+    e.cards.forEach((c, i) => { c.cx = W * P[i][0]; c.cy = 80 + (H - 80) * P[i][1]; }); e.photos.forEach((c, i) => { c.cx = W * ((i * .37) % 1); c.cy = H * ((i * .61) % 1); });
+    for (const c of e.all) { c.vx = c.vy = 0; c.rr = 0; c.fa = c.dim = 0; }
+    O.now = 1e6; e.last = 1e6; O.run(17);
+  };
+  /* everything the browser computed for the six finished cards */
+  const styles = () => {
+    const m = {};
+    for (const li of $$('[data-orbit-card]')) [li, ...$$('*', li)].forEach((el, n) => { for (const ps of ['', '::before', '::after']) { const s = getComputedStyle(el, ps || null); if (ps && s.content === 'none') continue; for (const p of s) if (!p.startsWith('--') && p !== 'font-family') m[li.dataset.index + '/' + n + el.tagName + ps + '/' + p] = s.getPropertyValue(p).replace(/header-fix|stories-fix/g, 'X').replace(/_next\/[^")]+/g, 'N'); if (!ps) { const r = el.getBoundingClientRect(); m[li.dataset.index + '/' + n + el.tagName + '/rect'] = [r.x, r.y, r.width, r.height].map((v) => v.toFixed(2)).join(); } } });
+    return m;
+  };
+  const brackets = () => {
+    const f = e.focused; if (!f) return 'nothing selected'; const im = $$('figure > img', f.el), R = im.map((q) => q.getBoundingClientRect()), H = innerHeight;
+    return `card ${f.index} brackets visible ${im.map((q) => (+getComputedStyle(q).opacity).toFixed(1)).join('/')} px to: left ${Math.round(Math.min(...R.map((r) => r.left)))}, header ${Math.round(Math.min(...R.map((r) => r.top)) - 80)}, right ${Math.round(innerWidth - Math.max(...R.map((r) => r.right)))}, bottom ${Math.round(H - Math.max(...R.map((r) => r.bottom)))}; name ${getComputedStyle($('figcaption p', f.el)).color}`;
+  };
+  const pick = async (i, x, y) => {
+    place(); e.touch = true; const W = innerWidth, H = innerHeight; for (const c of e.cards) { if (c.index === i) { c.cx = x; c.cy = y; } else { c.cx = W - x + (c.index % 3 - 1) * 90; c.cy = H - y + (c.index % 2) * 90; } c.vx = c.vy = 0; } O.run(17);
+    e.setFocus(e.cards.find((c) => c.index === i), 'tap'); O.run(6000); await wait(900); return brackets();
+  };
+  const frames = (ms) => new Promise((res) => { const a = []; let l = 0, t0 = 0; const f = (n) => { if (l) a.push(n - l); else t0 = n; l = n; if (n - t0 < ms) requestAnimationFrame(f); else { a.sort((x, y) => x - y); res(`${a.length} pictures in ${ms / 1000} s, usual ${a[a.length >> 1].toFixed(1)} ms, slowest ${a.slice(-3).map((v) => v.toFixed(0)).join(' ')} ms`); } }; requestAnimationFrame(f); });
+
+  const orbit = [
+    ['cards at rest', async () => {
+      O.hold(); if (!OLD) { e.setShown(true); e.appear(Infinity); } place(); await wait(3000); const m = styles(), n = Object.keys(m).length;
+      if (OLD) { localStorage.setItem(KEY, JSON.stringify(m)); return `${n} values stored`; }
+      const b = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!b) return `${n} values, nothing to compare with`;
+      const d = [...new Set([...Object.keys(m), ...Object.keys(b)])].filter((k) => m[k] !== b[k]); return `${n} values, different from BEFORE: ${d.length} ${d.slice(0, 4).map((k) => k + ' ' + b[k] + ' > ' + m[k]).join(' | ')}`;
+    }],
+    ...(OLD ? [] : [400, 800, 1200, 1700].map((t) => [`appearing, ${t} ms`, async () => { place(); e.setShown(false); e.appear(Infinity); e.setShown(true); O.run(t); await wait(300); return 'how far each card is: ' + e.cards.map((c) => c.on.toFixed(2)).join(' '); }])),
+    ['cut at the left', () => pick(1, -20, innerHeight * .55)], ['cut at the right', () => pick(2, innerWidth + 20, innerHeight * .5)], ['cut at the top', () => pick(5, innerWidth * .5, 90)], ['cut at the bottom', () => pick(3, innerWidth * .5, innerHeight + 10)],
+    ['speed', async () => { if (!OLD) { e.setShown(true); e.appear(Infinity); } place(); O.free(); step(4); await wait(2500); step(5); const a = await frames(2300); await wait(300); const b = await frames(2300); return `while appearing: ${a}; while floating: ${b}`; }],
+    ['live, for taps', async () => { O.free(); step(5); return ''; }],
+  ];
+  const at = (s) => $(s).getBoundingClientRect().top + scrollY;
+  const list = [
+    ['title', async () => { const t = $('.sos-section .scroll-stage'); go(at('.sos-section .scroll-stage') + (t.offsetHeight - innerHeight * 1.6) * .5); await wait(2200); return ''; }],
+    ['first card', async () => { go(at('.sos-list') - innerHeight * .35); await wait(1800); const r = $('.sos-list-item').getBoundingClientRect(); return `card ${Math.round(r.width)}x${Math.round(r.height)}, left ${Math.round(r.left)} right ${Math.round(innerWidth - r.right)}`; }],
+    ['second card', async () => { go($$('.sos-list-item')[1].getBoundingClientRect().top + scrollY - 90); await wait(1500); return ''; }],
+    ['end of the list', async () => { go($$('.sos-list-item').at(-1).getBoundingClientRect().bottom + scrollY - innerHeight * .8); await wait(1500); return ''; }],
+  ];
+
+  let k = -1, busy = false, states = [];
+  const next = async () => {
+    if (busy) return; busy = true; k++;
+    if (k >= states.length) { if (OLD) { location.href = 'check.html'; return; } k = 0; }
+    const [n, f] = states[k]; say(`${k + 1}/${states.length} ${n} …`); let t; try { t = await f(); } catch (err) { t = 'ERROR ' + err; } say(`${k + 1}/${states.length} ${n}: ${t}`); busy = false;
+  };
+  const begin = () => {
+    const o = shown($('.stories-scene')); head = `${innerWidth}x${innerHeight}@${devicePixelRatio} ${o ? 'FLOATING' : 'LIST'} pointer ${matchMedia('(pointer: coarse)').matches ? 'coarse' : 'fine'} hover ${matchMedia('(hover: hover)').matches ? 'yes' : 'no'} |`;
+    if (o && !O) { O = engine(); e = O.e; } if (o) step(5); states = o ? orbit : list; k = -1; busy = false;
+  };
+  addEventListener('load', async () => {
+    const s = document.createElement('style'); s.textContent = 'html{scroll-snap-type:none!important}'; document.head.append(s); document.body.append(strip); say('loading');
+    await wait(1500); await document.fonts.ready; begin(); await wait(3000); strip.addEventListener('click', next); next();
+    let w = innerWidth; addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; if (O) O.free(); busy = true; say('turned …'); setTimeout(() => { begin(); setTimeout(next, 3000); }, 1500); });
+  });
+})();
