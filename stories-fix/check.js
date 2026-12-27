@@ -44,7 +44,30 @@
   };
   const frames = (ms) => new Promise((res) => { const a = []; let l = 0, t0 = 0; const f = (n) => { if (l) a.push(n - l); else t0 = n; l = n; if (n - t0 < ms) requestAnimationFrame(f); else { a.sort((x, y) => x - y); res(`${a.length} pictures in ${ms / 1000} s, usual ${a[a.length >> 1].toFixed(1)} ms, slowest ${a.slice(-3).map((v) => v.toFixed(0)).join(' ')} ms`); } }; requestAnimationFrame(f); });
 
-  const orbit = [
+  /* ways of drawing the fade, to compare their speed */
+  const P = 'html.vX .orbit-root.orbit-root .orbit-story[data-orbit-appearing]', T = 'radial-gradient(ellipse 30px 100% at 0 0, rgb(255 255 255 / G), transparent), radial-gradient(ellipse 100% 30px at 0 0, rgb(255 255 255 / G), transparent), rgb(255 255 255 / F)', I = 'var(--orbit-in)';
+  const tint = (k) => T.replace(/G/g, k ? `calc(0.037 * ${k})` : '0.037').replace('F', k ? `calc(0.1 * ${k})` : '0.1');
+  const layer = `{ opacity: ${I}; will-change: opacity }`;
+  const text = { drawn: `${P} figure > :is(blockquote, figcaption) { opacity: var(--orbit-dim, 1); will-change: auto } ${P} figcaption > * { opacity: ${I} } ${P} blockquote { color: rgb(255 255 255 / ${I}) }`, layer: `${P} figure > :is(blockquote, figcaption) { opacity: calc(var(--orbit-dim, 1) * ${I}); transition: none; will-change: opacity } ${P} figcaption > * { opacity: 1 } ${P} blockquote { color: #fff }` };
+  const glass = `${P} figure { -webkit-backdrop-filter: blur(8.5px) opacity(${I}); backdrop-filter: blur(8.5px) opacity(${I}) }`;
+  const back = { drawn: `${P} figure { background: ${tint(I)} } ${P} figure::after { content: none }`, layer: `${P} figure { background: none } ${P} figure::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: ${tint()}; opacity: ${I}; will-change: opacity }` };
+  const rim = { drawn: `${P} figure::before { opacity: ${I}; will-change: auto }`, layer: `${P} figure::before ${layer}`, none: `${P} figure::before { content: none }` };
+  const WAYS = {
+    none: `${P} figure { -webkit-backdrop-filter: blur(8.5px); backdrop-filter: blur(8.5px); background: ${tint()} } ${P} figure::after { content: none } ${P} figure::before { opacity: 1; will-change: auto } ${P} figure > :is(blockquote, figcaption) { opacity: 1; will-change: auto } ${P} figcaption > * { opacity: 1 } ${P} blockquote { color: #fff }`,
+    A: glass + back.drawn + rim.drawn + text.drawn, 'A without rim': glass + back.drawn + rim.none + text.drawn, B: glass + back.layer + rim.layer + text.layer, C: glass + back.layer + rim.layer + text.drawn, G: glass + back.drawn + rim.layer + text.layer,
+  };
+  const css = document.createElement('style'), way = (n) => { document.documentElement.classList.toggle('vX', !!n); css.textContent = n ? WAYS[n] : ''; document.head.append(css); };
+  const pace = (ms) => new Promise((res) => { const a = []; let l = 0, t0 = 0; const f = (n) => { if (l) a.push(n - l); else t0 = n; l = n; if (n - t0 < ms) requestAnimationFrame(f); else { a.sort((x, y) => y - x); res(`${a.length} (${a.slice(0, 3).map((v) => v.toFixed(0)).join(' ')})`); } }; requestAnimationFrame(f); });
+  const race = async () => {
+    O.free(); const out = {}; for (let r = 0; r < 2; r++) for (const n of Object.keys(WAYS)) { way(n); step(4); await wait(1500); step(5); (out[n] ||= []).push(await pace(2300)); say('ways … ' + n); }
+    way(''); return Object.entries(out).map(([n, v]) => `${n}: ${v.join(', ')}`).join('; ');
+  };
+  /* the last picture of the fade, then the finished cards: does the text jump? */
+  const last = (n, on) => async () => { O.hold(); way(n); place(); e.setShown(true); for (const c of e.cards) { c.on = on; c.wait = 0; e.present(c); } O.run(on < 1 ? 1 : 17); await wait(700); return e.cards.map((c) => c.on.toFixed(3) + (c.el.hasAttribute('data-orbit-appearing') ? '+' : '')).join(' '); };
+
+  const orbit = new URLSearchParams(location.search).get('m') === 'ways' ? [
+    ['ways', race], ['B, last picture of the fade', last('B', .997)], ['B, finished', last('B', 1)], ['A, last picture of the fade', last('A', .997)], ['B half way', last('B', .5)], ['A half way', last('A', .5)],
+  ] : [
     ['cards at rest', async () => {
       O.hold(); if (!OLD) { e.setShown(true); e.appear(Infinity); } place(); await wait(3000); const m = styles(), n = Object.keys(m).length;
       if (OLD) { localStorage.setItem(KEY, JSON.stringify(m)); return `${n} values stored`; }
