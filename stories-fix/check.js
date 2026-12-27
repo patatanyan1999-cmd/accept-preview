@@ -52,21 +52,23 @@
   const glass = `${P} figure { -webkit-backdrop-filter: blur(8.5px) opacity(${I}); backdrop-filter: blur(8.5px) opacity(${I}) }`;
   const back = { drawn: `${P} figure { background: ${tint(I)} } ${P} figure::after { content: none }`, layer: `${P} figure { background: none } ${P} figure::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: ${tint()}; opacity: ${I}; will-change: opacity }` };
   const rim = { drawn: `${P} figure::before { opacity: ${I}; will-change: auto }`, layer: `${P} figure::before ${layer}`, none: `${P} figure::before { content: none }` };
+  const M = new URLSearchParams(location.search).get('m') || '';
   const WAYS = {
+    built: '',
     none: `${P} figure { -webkit-backdrop-filter: blur(8.5px); backdrop-filter: blur(8.5px); background: ${tint()} } ${P} figure::after { content: none } ${P} figure::before { opacity: 1; will-change: auto } ${P} figure > :is(blockquote, figcaption) { opacity: 1; will-change: auto } ${P} figcaption > * { opacity: 1 } ${P} blockquote { color: #fff }`,
     A: glass + back.drawn + rim.drawn + text.drawn, 'A without rim': glass + back.drawn + rim.none + text.drawn, B: glass + back.layer + rim.layer + text.layer, C: glass + back.layer + rim.layer + text.drawn, G: glass + back.drawn + rim.layer + text.layer,
   };
   const css = document.createElement('style'), way = (n) => { document.documentElement.classList.toggle('vX', !!n); css.textContent = n ? WAYS[n] : ''; document.head.append(css); };
   const pace = (ms) => new Promise((res) => { const a = []; let l = 0, t0 = 0; const f = (n) => { if (l) a.push(n - l); else t0 = n; l = n; if (n - t0 < ms) requestAnimationFrame(f); else { a.sort((x, y) => y - x); res(`${a.length} (${a.slice(0, 3).map((v) => v.toFixed(0)).join(' ')})`); } }; requestAnimationFrame(f); });
-  const race = async () => {
-    O.free(); const out = {}; for (let r = 0; r < 2; r++) for (const n of Object.keys(WAYS)) { way(n); step(4); await wait(1500); step(5); (out[n] ||= []).push(await pace(2300)); say('ways … ' + n); }
+  const race = (names) => async () => {
+    O.free(); const out = {}; for (let r = 0; r < 2; r++) for (const n of names || Object.keys(WAYS)) { way(n); step(4); await wait(1500); step(5); (out[n] ||= []).push(await pace(2300)); say('ways … ' + n); }
     way(''); return Object.entries(out).map(([n, v]) => `${n}: ${v.join(', ')}`).join('; ');
   };
   /* the last picture of the fade, then the finished cards: does the text jump? */
   const last = (n, on) => async () => { O.hold(); way(n); place(); e.setShown(true); for (const c of e.cards) { c.on = on; c.wait = 0; e.present(c); } O.run(on < 1 ? 1 : 17); await wait(700); return e.cards.map((c) => c.on.toFixed(3) + (c.el.hasAttribute('data-orbit-appearing') ? '+' : '')).join(' '); };
 
-  const orbit = new URLSearchParams(location.search).get('m') === 'ways' ? [
-    ['ways', race], ['B, last picture of the fade', last('B', .997)], ['B, finished', last('B', 1)], ['A, last picture of the fade', last('A', .997)], ['B half way', last('B', .5)], ['A half way', last('A', .5)],
+  const all = M === 'ways' ? [
+    ['ways', race()], ['B, last picture of the fade', last('B', .997)], ['B, finished', last('B', 1)], ['A, last picture of the fade', last('A', .997)], ['B half way', last('B', .5)], ['A half way', last('A', .5)],
   ] : [
     ['cards at rest', async () => {
       O.hold(); if (!OLD) { e.setShown(true); e.appear(Infinity); } place(); await wait(3000); const m = styles(), n = Object.keys(m).length;
@@ -79,6 +81,8 @@
     ['speed', async () => { if (!OLD) { e.setShown(true); e.appear(Infinity); } place(); O.free(); step(4); await wait(2500); step(5); const a = await frames(2300); await wait(300); const b = await frames(2300); return `while appearing: ${a}; while floating: ${b}`; }],
     ['live, for taps', async () => { O.free(); step(5); return ''; }],
   ];
+  const pickStates = (names) => all.filter(([n]) => names.includes(n));
+  const orbit = M !== 'quick' ? all : OLD ? pickStates(['cards at rest']) : [...pickStates(['cards at rest', 'appearing, 800 ms', 'cut at the right', 'cut at the top']), ['speed', race(['none', 'built'])], ...pickStates(['live, for taps'])];
   const at = (s) => $(s).getBoundingClientRect().top + scrollY;
   const list = [
     ['title', async () => { const t = $('.sos-section .scroll-stage'); go(at('.sos-section .scroll-stage') + (t.offsetHeight - innerHeight * 1.6) * .5); await wait(2200); return ''; }],
@@ -90,7 +94,7 @@
   let k = -1, busy = false, states = [];
   const next = async () => {
     if (busy) return; busy = true; k++;
-    if (k >= states.length) { if (OLD) { location.href = 'check.html'; return; } k = 0; }
+    if (k >= states.length) { if (OLD) { location.href = 'check.html' + (M ? '?m=' + M : ''); return; } k = 0; }
     const [n, f] = states[k]; say(`${k + 1}/${states.length} ${n} …`); let t; try { t = await f(); } catch (err) { t = 'ERROR ' + err; } say(`${k + 1}/${states.length} ${n}: ${t}`); busy = false;
   };
   const begin = () => {
